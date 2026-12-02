@@ -1,0 +1,155 @@
+/*
+ * Fourth Down — TA feedback refinements (Dec 2026)
+ * Load AFTER style.css. Does not change the data or chart calculations.
+ * Design: warm neutral backgrounds + dark pine accent + coherent decision palette.
+ */
+:root {
+  --bg: #f4f2eb;
+  --bg-2: #ece9df;
+  --panel: #fffefa;
+  --panel-2: #f7f5ee;
+  --line: #d4d6cd;
+  --line-soft: #e5e7df;
+  --text: #1e2925;
+  --muted: #475850;
+  --accent: #285c46;
+  --accent-deep: #194b38;
+  --green: #285c46;
+  --blue: #356678;
+  --gold: #80651c;
+  --head: Arial, Helvetica, sans-serif;
+  --body: Arial, Helvetica, sans-serif;
+  --decision-go: #a64032;
+  --decision-punt: #356678;
+  --decision-fg: #80651c;
+  --heat-low: #eef5f0;
+  --heat-high: #104d3b;
+}
+
+/* Layout: make the data the focus instead of saturated blue-and-white blocks. */
+body { background: var(--bg); color: var(--text); font-size: 18px; line-height: 1.5; }
+body::selection { background: #c8ddcc; color: #172b20; }
+.site-header { background: #faf9f5; border-bottom-color: var(--line); }
+.brand-icon { color: var(--accent); border-color: var(--accent); }
+.top-nav a { color: #33473e; font-size: 16px; letter-spacing: .02em; }
+.top-nav a:hover, .source-link:hover { color: var(--accent-deep); }
+.data-indicator { color: var(--muted); border-color: var(--line); font-size: 14px; }
+.status-dot, .data-indicator.loaded .status-dot { background: var(--accent); }
+.hero { background: linear-gradient(120deg, #eeefe8 0%, #e5ede5 100%); border-bottom-color: var(--line); min-height: 0; }
+.hero-grid, .hero-grid::after { display: none; }
+.hero h1 { color: #1c3429; font-size: clamp(70px, 10vw, 148px); }
+.hero h1 em, .hero-lead strong, .section-intro h2 span,
+.method-grid h2 span, .call-content h3 em, .footer-brand span { color: var(--accent); }
+.hero-lead { color: var(--text); }
+.hero-copy { color: #33473e; font-size: clamp(18px, 1.8vw, 22px); line-height: 1.65; max-width: 780px; }
+.hero-index { color: var(--muted); border-top-color: #cad4cb; }
+.eyebrow, .kicker, .chart-kicker, .call-eyebrow, .notice-title,
+.reset-link, .choice-hint, .method-num, .reflection-id { color: var(--accent); }
+.mini-dash { background: var(--accent); }
+.start-link, .method-link, .footer a { color: var(--accent-deep); }
+.circle-arrow { background: var(--accent); color: #fff; }
+.section-rule { background: #e1e8df; color: #193b2c; }
+.challenge-section, .evidence-section, .method-section, .reflection-section { background: var(--bg); }
+.board-panel, .call-panel, .chart-panel, .insight-panel, .heatmap-section {
+  background: var(--panel); border-color: var(--line); border-radius: 8px;
+}
+.panel-topline { color: #283f34; }
+.field-frame { background: #e7ece6; border-bottom-color: var(--line); }
+.field-bottom { background: #f3f6f0; border-bottom-color: var(--line); }
+.field-meta-label, .field-bottom p, .panel-counter, .call-footer,
+.range-labels, .control-helper { color: #465950; }
+.controls, .call-panel { background: var(--panel); }
+.control-title { color: var(--text); }
+.range { background: linear-gradient(90deg, var(--accent) var(--fill, 50%), #ccd5cc var(--fill, 50%)); }
+.range::-webkit-slider-thumb { border-color: var(--accent); }
+.range::-moz-range-thumb { border-color: var(--accent); }
+.quarter-buttons button { background: #f7f8f4; border-color: #aebcb2; color: var(--text); }
+.quarter-buttons button:hover, .quarter-buttons button.selected { border-color: var(--accent); }
+.quarter-buttons button.selected, .upload-button { background: var(--accent); color: white; }
+.upload-button:hover { background: var(--accent-deep); }
+.data-notice, .data-notice.loaded, .data-notice.error { background: #edf2eb; border-color: #bfcec0; }
+.data-notice p:last-child, .source-link { color: #33473e; }
+.insight-panel { background: #eaf0e8; }
+.insight-star, .insight-value, .heatmap-foot span:last-child { color: var(--accent); }
+.sample-chip { border-color: #bfc9bd; color: #32493b; }
+.empty-chart p, .chart-caption, .insight-body,
+.heatmap-header p:last-child, .heatmap-foot { color: #34483d; }
+.footer { background: #e6e9e2; border-top-color: var(--line); color: #2b3e34; }
+.footer p { color: #43564c; }
+
+/* Legibility: small body, legend, captions, and REFLECTION WRITEUP text. */
+.section-intro > p, .method-lead { color: #2f4438; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.65; }
+.call-body, .insight-body, .heatmap-header p:last-child, .chart-caption,
+.method-notes p, .reflection-grid article > p:last-child,
+.insight-foot p, .data-notice p:last-child, .heatmap-foot {
+  color: #283d32; font-size: 18px; line-height: 1.75;
+}
+.method-notes h3, .reflection-grid h3 { color: #1d3527; font-size: clamp(23px, 2.2vw, 29px); line-height: 1.25; }
+.method-num, .reflection-id { color: #285c46; font-size: 16px; font-weight: 800; letter-spacing: .025em; }
+.reflection-grid article { background: #fffefa; border: 1px solid #c8d1c6; border-radius: 7px; padding: clamp(22px, 3vw, 34px); }
+.method-notes > div { border-bottom-color: #c8d1c6; }
+.chart-heading h3, .heatmap-header h3 { color: var(--text); font-size: clamp(25px, 2.4vw, 32px); }
+.chart-kicker, .kicker { font-size: 17px; letter-spacing: .035em; }
+.call-eyebrow, .notice-title { font-size: 16px; }
+.control-row label, .control-label { font-size: 18px; }
+.control-row output { color: var(--accent); font-size: 25px; }
+.range-labels, .control-helper { font-size: 15px; }
+.field-meta-label, .field-bottom p { font-size: 15px; }
+.choice-copy small { color: #36483f; font-size: 16px; line-height: 1.45; }
+.choice-copy strong { font-size: clamp(25px, 2.5vw, 34px); }
+.choice-number, .choice-arrow { font-size: 20px; }
+.call-footer { font-size: 14px; }
+.chart-axis, .heat-axis, .heat-tick { fill: #293c31; font-size: 25px; }
+.heat-axis-title { fill: var(--accent); font-size: 25px; }
+.chart-subnote { fill: #3b5043; font-size: 23px; }
+.legend { color: var(--text); font-size: 17px; }
+.legend-descriptor { color: #31493c; font-size: 15px; font-weight: 800; }
+
+/* Both heatmap and legend use exactly the same two endpoint colors.
+ * The visual variable is rate (0–100%), so a sequential gradient is correct.
+ * The neutral gray cells mean fewer than 5 observations, NOT a zero rate. */
+.legend-grad {
+  background: linear-gradient(90deg, var(--heat-low) 0%, var(--heat-high) 100%);
+  border: 1px solid #8da79b;
+  border-radius: 4px;
+  min-width: 140px;
+  height: 15px;
+}
+.legend-missing { display: inline-flex; align-items: center; gap: 6px; color: #354a3d; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.legend-missing-swatch { display: inline-block; width: 18px; height: 15px; border: 1px solid #b4b4b4; background: #eeeeee; border-radius: 3px; }
+.heat-cell:focus-visible { stroke: #111 !important; stroke-width: 4 !important; }
+
+/* Coherent category palette in the coaching buttons AND the evidence chart.
+ * Risk / protection / scoring are distinguished by hue AND visible labels. */
+.choice-btn[data-choice="go"] { --decision: var(--decision-go); --decision-text: var(--decision-go); }
+.choice-btn[data-choice="punt"] { --decision: var(--decision-punt); --decision-text: var(--decision-punt); }
+.choice-btn[data-choice="fg"] { --decision: var(--decision-fg); --decision-text: var(--decision-fg); }
+.choice-btn { border-left: 8px solid var(--decision); background: #fffefa; color: var(--text); }
+.choice-btn:hover, .choice-btn.selected {
+  background: #f4f6f0; border-color: var(--decision);
+  box-shadow: inset 0 0 0 1px var(--decision); transform: none;
+}
+.choice-number, .choice-arrow, .choice-btn.selected .choice-copy strong { color: var(--decision-text); }
+#choice-hint.hint-go { color: var(--decision-go); }
+#choice-hint.hint-punt { color: var(--decision-punt); }
+#choice-hint.hint-fg { color: var(--decision-fg); }
+.evidence-row:nth-child(1).is-pick { border-left-color: var(--decision-go); }
+.evidence-row:nth-child(2).is-pick { border-left-color: var(--decision-punt); }
+.evidence-row:nth-child(3).is-pick { border-left-color: var(--decision-fg); }
+.evidence-name { font-size: 18px; }
+.evidence-count { color: #3e5146; font-size: 16px; }
+.evidence-pct { font-size: clamp(32px, 3vw, 44px); }
+
+button:focus-visible, a:focus-visible, input:focus-visible, #field-svg:focus-visible {
+  outline-color: var(--accent); outline-width: 3px;
+}
+@media (max-width: 790px) {
+  body { font-size: 17px; }
+  .hero h1 { font-size: clamp(66px, 15vw, 122px); }
+  .hero-copy { font-size: 18px; }
+  .challenge-section, .evidence-section, .method-section, .reflection-section {
+    padding-top: 56px; padding-bottom: 62px;
+  }
+  .legend { flex-wrap: wrap; gap: 8px; }
+  .section-intro > p, .method-lead { font-size: 18px; }
+}

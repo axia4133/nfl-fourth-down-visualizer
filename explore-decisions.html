@@ -37,12 +37,13 @@
     .note { margin-top:18px; color:var(--muted); font-size:13px; line-height:1.6; }
     .status { color:#b45309; font-weight:700; }
   </style>
+  <link rel="stylesheet" href="./ta-explore.css">
 </head>
 <body>
   <header>
     <p class="kicker">DRAFT · EXPLORE THE SAME SITUATION</p>
     <h1>How did other teams decide here?</h1>
-    <p class="sub">Each dot is one recorded 2026 fourth-down play, placed by its field position (left = own goal, right = opponent goal). Where the play says which side the offense attacked, the dot sits in that third of the field; otherwise it is scattered at random. Color shows what the team did. The blue box is the field-position range you set; dots inside it are the comparable plays.</p>
+    <p class="sub">Each dot is one recorded 2026 fourth-down play, placed by its field position (left = own goal, right = opponent goal). Where the play says which side the offense attacked, the dot sits in that third of the field; otherwise it is scattered at random. Color shows what the team did. The gold box is the field-position range you set; dots inside it are the comparable plays.</p>
   </header>
 
   <div class="layout">
@@ -72,7 +73,7 @@
     <section class="panel chart-wrap">
       <h2>Every recorded fourth down · <span id="quarter-label"></span></h2>
       <div id="chart"><p class="status" id="status">Loading 2026_plays.csv…</p></div>
-      <p class="note">Yards to go is not drawn on the field; hover a dot to see it. Plays outside the blue box are faded. The blue dashed line is the first-down marker. Position and side are not outcomes: this shows observed choices only.</p>
+      <p class="note">Yards to go is not drawn on the field; hover a dot to see it. Plays outside the gold box are faded. The gold dashed line is the first-down marker. Position and side are not outcomes: this shows observed choices only.</p>
     </section>
 
     <aside class="panel">
@@ -86,8 +87,8 @@
   <script>
   (function () {
     'use strict';
-    const COLORS = { go: '#dc2626', punt: '#d97706', fg: '#16a34a' };
-    const TEXT   = { go: '#dc2626', punt: '#b45309', fg: '#15803d' };
+    const COLORS = { go: '#a64032', punt: '#356678', fg: '#80651c' };
+    const TEXT   = { go: '#963629', punt: '#295366', fg: '#6a510e' };
     const NAMES  = { go: 'Go for it', punt: 'Punt', fg: 'Field goal' };
     const state  = { position: 56, distance: 2, quarter: 4 };
     let dataset = null;
@@ -168,13 +169,13 @@
       const wx0 = x(Math.max(0, state.position - result.window.field));
       const wx1 = x(Math.min(100, state.position + result.window.field));
       svg.append('rect').attr('x', wx0).attr('y', top).attr('width', wx1 - wx0).attr('height', bottom - top)
-        .attr('fill', '#bfdbfe').attr('opacity', 0.2).attr('stroke', '#2563eb').attr('stroke-width', 3).attr('stroke-dasharray', '8,4');
+        .attr('fill', '#e5cc7b').attr('opacity', 0.2).attr('stroke', '#dfb954').attr('stroke-width', 3).attr('stroke-dasharray', '8,4');
 
       // Your spot and the first-down marker
       svg.append('line').attr('x1', x(state.position)).attr('x2', x(state.position)).attr('y1', top).attr('y2', bottom)
-        .attr('stroke', '#c3eeff').attr('stroke-width', 3);
+        .attr('stroke', '#f9dfa3').attr('stroke-width', 3);
       svg.append('line').attr('x1', x(Math.min(100, state.position + state.distance))).attr('x2', x(Math.min(100, state.position + state.distance)))
-        .attr('y1', top).attr('y2', bottom).attr('stroke', '#2563eb').attr('stroke-width', 4).attr('stroke-dasharray', '8,4');
+        .attr('y1', top).attr('y2', bottom).attr('stroke', '#dfb954').attr('stroke-width', 4).attr('stroke-dasharray', '8,4');
 
       // One dot per recorded play. Plays with a named side sit in that third;
       // plays with no side (most punts and field goals) are scattered across the field.

@@ -14,8 +14,8 @@
   };
   // Decision colours: red = attack (go for it), amber = moderate (punt),
   // green = the points-on-the-board option (field goal). Text variants are darker for contrast.
-  const colors = { go: '#dc2626', punt: '#d97706', fg: '#16a34a' };
-  const textColors = { go: '#dc2626', punt: '#b45309', fg: '#15803d' };
+  const colors = { go: '#a64032', punt: '#356678', fg: '#80651c' };
+  const textColors = { go: '#963629', punt: '#295366', fg: '#6a510e' };
   const byId = id => document.getElementById(id);
   const number = n => n.toLocaleString('en-US');
   const MIN_HEAT_SAMPLE = 5;
@@ -78,14 +78,14 @@
     svg.append('text').attr('x',x(100)+18).attr('y',161).attr('fill','#afdbc1').attr('font-family','Barlow Condensed, Arial Narrow, Arial, sans-serif').attr('font-weight',800).attr('font-size',38).attr('letter-spacing',1).attr('text-anchor','middle').attr('transform',`rotate(90 ${x(100)+18} 161)`).text('OPP');
     const scrimmage = x(state.position);
     const first = x(Math.min(100, state.position+state.distance));
-    svg.append('rect').attr('x',scrimmage).attr('y',top).attr('width',Math.max(0,first-scrimmage)).attr('height',height).attr('fill','#bfdbfe').attr('opacity',.16);
-    svg.append('line').attr('x1',first).attr('x2',first).attr('y1',top).attr('y2',bottom).attr('stroke','#2563eb').attr('stroke-width',4).attr('stroke-dasharray','8,4');
-    svg.append('line').attr('x1',scrimmage).attr('x2',scrimmage).attr('y1',top).attr('y2',bottom).attr('stroke','#c3eeff').attr('stroke-width',3);
+    svg.append('rect').attr('x',scrimmage).attr('y',top).attr('width',Math.max(0,first-scrimmage)).attr('height',height).attr('fill','#e5cc7b').attr('opacity',.16);
+    svg.append('line').attr('x1',first).attr('x2',first).attr('y1',top).attr('y2',bottom).attr('stroke','#dfb954').attr('stroke-width',4).attr('stroke-dasharray','8,4');
+    svg.append('line').attr('x1',scrimmage).attr('x2',scrimmage).attr('y1',top).attr('y2',bottom).attr('stroke','#f9dfa3').attr('stroke-width',3);
     svg.append('ellipse').attr('cx',scrimmage).attr('cy',156).attr('rx',17).attr('ry',10).attr('fill','#5c3428').attr('stroke','#f3e9d3').attr('stroke-width',2);
     svg.append('line').attr('x1',scrimmage-8).attr('x2',scrimmage+8).attr('y1',156).attr('y2',156).attr('stroke','#fff').attr('stroke-width',2);
     [-4,0,4].forEach(offset => svg.append('line').attr('x1',scrimmage+offset).attr('x2',scrimmage+offset).attr('y1',153).attr('y2',159).attr('stroke','#fff').attr('stroke-width',1.2));
     const tagX = Math.max(95, Math.min(840, scrimmage));
-    svg.append('rect').attr('x',tagX-88).attr('y',3).attr('width',176).attr('height',50).attr('rx',3).attr('fill','#2563eb');
+    svg.append('rect').attr('x',tagX-88).attr('y',3).attr('width',176).attr('height',50).attr('rx',3).attr('fill','#285c46');
     svg.append('text').attr('x',tagX).attr('y',38).attr('text-anchor','middle').attr('font-family','Arial, sans-serif').attr('font-size',36).attr('font-weight',700).attr('fill','#fff').text(`4TH & ${state.distance}`);
     svg.append('text').attr('x',left).attr('y',292).attr('fill','#444').attr('font-family','Arial, sans-serif').attr('font-size',24).attr('font-weight',700).text('YOUR GOAL');
     svg.append('text').attr('x',x(100)).attr('y',292).attr('fill','#444').attr('font-family','Arial, sans-serif').attr('font-size',24).attr('font-weight',700).attr('text-anchor','end').text('OPPONENT GOAL');
@@ -197,12 +197,12 @@
     const wx0 = x(Math.max(0, st.position - result.window.field));
     const wx1 = x(Math.min(100, st.position + result.window.field));
     svg.append('rect').attr('x', wx0).attr('y', top).attr('width', wx1 - wx0).attr('height', bottom - top)
-      .attr('fill', '#bfdbfe').attr('opacity', 0.2).attr('stroke', '#2563eb').attr('stroke-width', 3).attr('stroke-dasharray', '8,4');
+      .attr('fill', '#e5cc7b').attr('opacity', 0.2).attr('stroke', '#dfb954').attr('stroke-width', 3).attr('stroke-dasharray', '8,4');
     svg.append('line').attr('x1', x(st.position)).attr('x2', x(st.position)).attr('y1', top).attr('y2', bottom)
-      .attr('stroke', '#c3eeff').attr('stroke-width', 3);
+      .attr('stroke', '#f9dfa3').attr('stroke-width', 3);
     const firstDown = x(Math.min(100, st.position + st.distance));
     svg.append('line').attr('x1', firstDown).attr('x2', firstDown).attr('y1', top).attr('y2', bottom)
-      .attr('stroke', '#2563eb').attr('stroke-width', 4).attr('stroke-dasharray', '8,4');
+      .attr('stroke', '#dfb954').attr('stroke-width', 4).attr('stroke-dasharray', '8,4');
 
     // Only the comparable plays are drawn; everything else is left out.
     const ordered = result.subset.map((p, i) => ({ p, i, hit: true }));
@@ -280,8 +280,8 @@
     const colW=(width-left-right)/10,rowH=(height-top-bottom)/6;
     const svg=container.append('svg').attr('viewBox',`0 0 ${width} ${height}`).attr('role','img').attr('aria-label',`Go-for-it rate by field position and yards to go in quarter ${state.quarter}`);
     svg.append('title').text('Fourth-down go-for-it heatmap');
-    // One-hue sequential red scale: deeper red = more teams went for it.
-    const color=d3.scaleSequential(d3.interpolateReds).domain([0,1]);
+    // Sequential pine-green scale: darker cells indicate higher observed go-for-it rates.
+    const color=d3.scaleSequential(d3.interpolateRgb('#eef5f0','#104d3b')).domain([0,1]);
     svg.append('text').attr('x',left).attr('y',20).attr('class','heat-axis-title').text('YARDS FROM OWN GOAL →');
     svg.append('text').attr('x',19).attr('y',32).attr('class','heat-axis-title').text('TO GO');
     NFLData.FIELD_BINS.forEach((field,i)=>svg.append('text').attr('x',left+i*colW+colW/2).attr('y',43).attr('text-anchor','middle').attr('class','heat-tick').text(field.label));
@@ -299,7 +299,7 @@
       .on('blur',hideTooltip)
       .on('click',(_,d)=>selectCell(d))
       .on('keydown',(event,d)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();selectCell(d);}});
-    groups.append('text').attr('x',colW/2).attr('y',rowH/2+5).attr('text-anchor','middle').attr('font-family','Barlow Condensed, Arial Narrow, Arial, sans-serif').attr('font-weight',800).attr('font-size',30).attr('pointer-events','none').attr('fill',d=>d.n>=MIN_HEAT_SAMPLE && d.rate>.6?'#fff':'#222').text(d=>d.n>=MIN_HEAT_SAMPLE?`${Math.round(d.rate*100)}%`:'—');
+    groups.append('text').attr('x',colW/2).attr('y',rowH/2+5).attr('text-anchor','middle').attr('font-family','Barlow Condensed, Arial Narrow, Arial, sans-serif').attr('font-weight',800).attr('font-size',30).attr('pointer-events','none').attr('fill',d=>d.n>=MIN_HEAT_SAMPLE && d.rate>=.7?'#fff':'#1e2925').text(d=>d.n>=MIN_HEAT_SAMPLE?`${Math.round(d.rate*100)}%`:'—');
     groups.append('title').text(d=>`${d.field.label} yards from own goal · ${d.distance.label} to go · ${d.go} go-for-it plays / ${d.n} total plays`);
     svg.append('text').attr('x',left).attr('y',height-16).attr('font-family','DM Sans').attr('font-size',22).attr('fill','#666').text('Own territory');
     svg.append('text').attr('x',left+5*colW).attr('y',height-16).attr('text-anchor','middle').attr('font-family','DM Sans').attr('font-size',22).attr('fill','#666').text('Midfield');

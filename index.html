@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Fourth Down: You're the Coach. Explore real NFL fourth-down decisions with interactive D3 visualizations.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f4f2eb">
   <title>Fourth Down — You're the Coach | DSC 106</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./ta-theme.css">
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
   <script src="./data-utils.js" defer></script>
   <script src="./script.js" defer></script>
@@ -82,7 +83,7 @@
         <div class="insight-panel"><div class="chart-heading"><div><p class="chart-kicker">THE BIG PICTURE</p><h3>Read the situation</h3></div><span class="insight-star">✳</span></div><div class="insight-value" id="insight-value">—</div><p class="insight-headline" id="insight-headline">First, make your fourth-down call.</p><p class="insight-body" id="insight-body">We'll calculate an insight from recorded NFL plays as soon as you connect your dataset.</p><div class="insight-foot"><span>IMPORTANT CONTEXT</span><p>What coaches chose is not necessarily what they <em>should</em> have chosen. This project describes observed decisions, not causal impact or optimal strategy.</p></div></div>
       </div>
 
-      <div class="heatmap-section"><div class="heatmap-header"><div><p class="chart-kicker">THE DECISION LANDSCAPE</p><h3>Where do teams go for it?</h3><p>Each square represents a field zone and distance-to-go range. Brighter yellow-green means a higher observed rate of attempting a conversion. Click a square to investigate that scenario above.</p></div><div class="legend"><span>0%</span><span class="legend-grad"></span><span>100%</span><span class="legend-descriptor">GO-FOR-IT RATE</span></div></div><div id="heatmap" class="heatmap-wrap" aria-label="Interactive heatmap of fourth-down attempt rate"><div class="empty-heatmap">LOAD A CSV TO BUILD THE FOURTH-DOWN HEATMAP FROM REAL PLAYS.</div></div><div class="heatmap-foot"><span id="heatmap-caption">Empty squares indicate no matching recorded plays.</span><span id="heatmap-selection">CLICK A SQUARE TO EXPLORE</span></div></div>
+      <div class="heatmap-section"><div class="heatmap-header"><div><p class="chart-kicker">THE DECISION LANDSCAPE</p><h3>Where do teams go for it?</h3><p>Each square represents a field zone and distance-to-go range. Darker pine-green means a higher observed go-for-it rate; gray indicates fewer than five recorded plays. Click a square to investigate that scenario above.</p></div><div class="legend"><span>0%</span><span class="legend-grad"></span><span>100%</span><span class="legend-descriptor">GO-FOR-IT RATE</span><span class="legend-missing"><span class="legend-missing-swatch" aria-hidden="true"></span> Fewer than 5 plays</span></div></div><div id="heatmap" class="heatmap-wrap" aria-label="Interactive heatmap of fourth-down attempt rate"><div class="empty-heatmap">LOAD A CSV TO BUILD THE FOURTH-DOWN HEATMAP FROM REAL PLAYS.</div></div><div class="heatmap-foot"><span id="heatmap-caption">Empty squares indicate no matching recorded plays.</span><span id="heatmap-selection">CLICK A SQUARE TO EXPLORE</span></div></div>
     </section>
 
     <div class="section-rule" id="method"><span>03</span><span>BEHIND THE DATA</span><span>HOW IT WORKS ↓</span></div>
