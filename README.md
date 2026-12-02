@@ -56,29 +56,6 @@ node test-data-utils.js
 
 This test uses tiny *synthetic fixtures strictly for unit testing*. The website does **not** use those fixtures and does **not** claim they are real NFL plays.
 
-## Put it on GitHub Pages
-
-1. Create a new **public** repository named `fourth-down-explorer`.
-2. Upload or push everything here, including `index.html` and the real `2026_plays.csv` if it fits GitHub's file limits.
-3. In your GitHub repository, go to **Settings → Pages → Build and deployment**.
-4. Choose **Deploy from a branch**, `main`, and `/(root)`. Save.
-5. Open the published URL shown in Pages settings. It will normally look like `https://YOUR-USERNAME.github.io/fourth-down-explorer/`.
-6. Test the published page in a private/incognito browser window and check that the CSV has loaded and the controls and charts work.
-7. Submit **the GitHub Pages URL** (not just the repo URL) on Gradescope for the prototype.
-
-If you already created an empty repo and want to push from your computer:
-
-```bash
-git init
-git add .
-git commit -m "Build interactive fourth-down prototype"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/fourth-down-explorer.git
-git push -u origin main
-```
-
-If you already cloned your repo, **do not** run `git init` or `git remote add origin` again: simply copy these files into that folder, then use `git add .`, `git commit`, and `git push`.
-
 ## Files
 
 | File | What it does |
