@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explore Decisions — every recorded play | DSC 106 draft</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
+  <script src="./data-utils.js" defer></script>
+  <style>
+    :root { --line:#d8d8d8; --muted:#666; --text:#222; --go:#dc2626; --punt:#d97706; --fg:#16a34a; --go-text:#dc2626; --punt-text:#b45309; --fg-text:#15803d; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; color:var(--text); background:#fff; }
+    header { padding:28px 40px 12px; border-bottom:1px solid var(--line); }
+    .kicker { color:#2563eb; font-weight:700; letter-spacing:.04em; font-size:14px; margin:0 0 6px; }
+    h1 { margin:0; font-size:34px; }
+    .sub { color:var(--muted); margin:8px 0 0; font-size:16px; line-height:1.5; max-width:900px; }
+    .layout { display:grid; grid-template-columns: 300px 1fr 300px; gap:24px; padding:24px 40px 40px; }
+    .panel { border:1px solid var(--line); border-radius:4px; padding:20px; }
+    .panel h2 { font-size:14px; letter-spacing:.06em; margin:0 0 14px; text-transform:uppercase; color:#333; }
+    label.row { display:flex; justify-content:space-between; font-weight:700; font-size:15px; margin-bottom:8px; }
+    output { color:#2563eb; font-size:18px; font-weight:700; }
+    input[type=range] { width:100%; accent-color:#2563eb; }
+    .small { color:var(--muted); font-size:13px; line-height:1.5; }
+    .quarters { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:6px 0 24px; }
+    .quarters button { padding:10px 0; border:1px solid #ccc; background:#fff; font-size:18px; font-weight:700; border-radius:3px; cursor:pointer; }
+    .quarters button.on { background:#2563eb; color:#fff; border-color:#2563eb; }
+    .legend { display:flex; flex-direction:column; gap:10px; margin-top:10px; font-size:15px; }
+    .legend div { display:flex; align-items:center; gap:10px; }
+    .dot { width:16px; height:16px; border-radius:50%; display:inline-block; flex:none; }
+    .chart-wrap { min-width:0; }
+    svg { width:100%; height:auto; display:block; }
+    .tip { position:fixed; pointer-events:none; background:#fff; border:1px solid #999; border-radius:4px; padding:8px 10px; font-size:13px; line-height:1.4; box-shadow:0 4px 14px #0002; opacity:0; max-width:240px; }
+    .stat { display:flex; justify-content:space-between; align-items:baseline; padding:12px 0; border-bottom:1px solid #eee; }
+    .stat:last-child { border-bottom:0; }
+    .stat strong { font-size:28px; }
+    .stat span { font-size:15px; font-weight:700; }
+    .note { margin-top:18px; color:var(--muted); font-size:13px; line-height:1.6; }
+    .status { color:#b45309; font-weight:700; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="kicker">DRAFT · EXPLORE THE SAME SITUATION</p>
+    <h1>How did other teams decide here?</h1>
+    <p class="sub">Each dot is one recorded 2026 fourth-down play, placed by its field position (left = own goal, right = opponent goal). Where the play says which side the offense attacked, the dot sits in that third of the field; otherwise it is scattered at random. Color shows what the team did. The blue box is the field-position range you set; dots inside it are the comparable plays.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="panel">
+      <h2>Set the situation</h2>
+      <label class="row">Field position <output id="pos-out"></output></label>
+      <input id="pos" type="range" min="5" max="95" value="56">
+      <p class="small" style="margin:6px 0 20px">Own goal ← → opponent goal</p>
+
+      <label class="row">Yards to go <output id="dist-out"></output></label>
+      <input id="dist" type="range" min="1" max="15" value="2">
+      <p class="small" style="margin:6px 0 20px">Compared within ±2 yards</p>
+
+      <label class="row">Quarter</label>
+      <div class="quarters" id="quarters">
+        <button data-q="1">Q1</button><button data-q="2">Q2</button><button data-q="3">Q3</button><button data-q="4">Q4</button>
+      </div>
+
+      <h2>Decision colors</h2>
+      <div class="legend">
+        <div><span class="dot" style="background:var(--go)"></span> Go for it (attack)</div>
+        <div><span class="dot" style="background:var(--punt)"></span> Punt (moderate)</div>
+        <div><span class="dot" style="background:var(--fg)"></span> Field goal (points)</div>
+      </div>
+    </aside>
+
+    <section class="panel chart-wrap">
+      <h2>Every recorded fourth down · <span id="quarter-label"></span></h2>
+      <div id="chart"><p class="status" id="status">Loading 2026_plays.csv…</p></div>
+      <p class="note">Yards to go is not drawn on the field; hover a dot to see it. Plays outside the blue box are faded. The blue dashed line is the first-down marker. Position and side are not outcomes: this shows observed choices only.</p>
+    </section>
+
+    <aside class="panel">
+      <h2>Comparable plays</h2>
+      <div id="summary"><p class="small">Waiting for data…</p></div>
+    </aside>
+  </div>
+
+  <div class="tip" id="tip"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    const COLORS = { go: '#dc2626', punt: '#d97706', fg: '#16a34a' };
+    const TEXT   = { go: '#dc2626', punt: '#b45309', fg: '#15803d' };
+    const NAMES  = { go: 'Go for it', punt: 'Punt', fg: 'Field goal' };
+    const state  = { position: 56, distance: 2, quarter: 4 };
+    let dataset = null;
+
+    const byId = id => document.getElementById(id);
+
+    function spot(v) {
+      const x = Math.round(v);
+      if (x === 50) return 'Midfield';
+      return x < 50 ? `Own ${x}` : `Opp ${100 - x}`;
+    }
+
+    // Deterministic jitter so the layout does not change on each redraw.
+    function jitter(i, salt) {
+      const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+      return (v - Math.floor(v)) - 0.5;
+    }
+
+    function draw() {
+      byId('pos-out').textContent = spot(state.position);
+      byId('dist-out').textContent = `${state.distance} ${state.distance === 1 ? 'yard' : 'yards'}`;
+      byId('quarter-label').textContent = `Q${state.quarter}`;
+      document.querySelectorAll('#quarters button').forEach(b =>
+        b.classList.toggle('on', Number(b.dataset.q) === state.quarter));
+      if (!dataset) return;
+
+      const result = NFLData.matchSituations(dataset.plays, state);
+      const matched = new Set(result.subset);
+      const plays = dataset.plays.filter(p => p.quarter === state.quarter);
+      drawChart(plays, matched, result);
+      drawSummary(result);
+    }
+
+    function drawChart(plays, matched, result) {
+      const container = d3.select('#chart');
+      container.selectAll('*').remove();
+      // Same field geometry as the main page. Left-right on the field is field position;
+      // top / middle / bottom third is the side the offense attacked.
+      const W = 940, H = 330, left = 52, right = 888, top = 55, bottom = 257;
+      const x = d3.scaleLinear().domain([0, 100]).range([left, right]);
+      const laneH = (bottom - top) / 3;
+      const laneCenter = { left: top + laneH / 2, middle: top + laneH * 1.5, right: top + laneH * 2.5 };
+
+      const svg = container.append('svg').attr('viewBox', `0 0 ${W} ${H}`)
+        .attr('role', 'img').attr('aria-label', `Recorded fourth-down plays in quarter ${state.quarter} on a football field`);
+      const defs = svg.append('defs');
+      const grass = defs.append('linearGradient').attr('id', 'grass').attr('x1', '0%').attr('y1', '0%').attr('x2', '0%').attr('y2', '100%');
+      grass.append('stop').attr('offset', '0%').attr('stop-color', '#276a49');
+      grass.append('stop').attr('offset', '100%').attr('stop-color', '#185337');
+
+      // Field and end zones
+      svg.append('rect').attr('x', left).attr('y', top).attr('width', right - left).attr('height', bottom - top)
+        .attr('fill', 'url(#grass)').attr('stroke', '#cde7cf').attr('stroke-width', 2);
+      svg.append('rect').attr('x', left - 37).attr('y', top).attr('width', 37).attr('height', bottom - top)
+        .attr('fill', '#092e26').attr('stroke', '#cde7cf').attr('stroke-width', 1.5);
+      svg.append('rect').attr('x', right).attr('y', top).attr('width', 37).attr('height', bottom - top)
+        .attr('fill', '#092e26').attr('stroke', '#cde7cf').attr('stroke-width', 1.5);
+      d3.range(0, 101, 10).forEach(yard => {
+        svg.append('line').attr('x1', x(yard)).attr('x2', x(yard)).attr('y1', top).attr('y2', bottom)
+          .attr('stroke', '#e9f3e6').attr('stroke-width', yard === 50 ? 2.1 : 1.3).attr('opacity', 0.8);
+        if (yard > 0 && yard < 100) {
+          const shown = yard <= 50 ? yard : 100 - yard;
+          [top + 40, bottom - 22].forEach(ty => svg.append('text').attr('x', x(yard)).attr('y', ty)
+            .attr('fill', '#dceee0').attr('font-size', 34).attr('font-weight', 800)
+            .attr('font-family', 'Arial, sans-serif').attr('opacity', 0.78).attr('text-anchor', 'middle').text(shown));
+        }
+      });
+      svg.append('text').attr('x', left - 18).attr('y', 161).attr('fill', '#afdbc1').attr('font-weight', 800)
+        .attr('font-size', 38).attr('text-anchor', 'middle').attr('transform', `rotate(-90 ${left - 18} 161)`).text('OWN');
+      svg.append('text').attr('x', right + 18).attr('y', 161).attr('fill', '#afdbc1').attr('font-weight', 800)
+        .attr('font-size', 38).attr('text-anchor', 'middle').attr('transform', `rotate(90 ${right + 18} 161)`).text('OPP');
+
+      // Thirds of the field, so the side reads clearly
+      [top + laneH, top + 2 * laneH].forEach(yv => svg.append('line').attr('x1', left).attr('x2', right)
+        .attr('y1', yv).attr('y2', yv).attr('stroke', '#ffffff').attr('stroke-opacity', 0.35).attr('stroke-dasharray', '6,6'));
+
+      // Comparable window: field position range over the full field
+      const wx0 = x(Math.max(0, state.position - result.window.field));
+      const wx1 = x(Math.min(100, state.position + result.window.field));
+      svg.append('rect').attr('x', wx0).attr('y', top).attr('width', wx1 - wx0).attr('height', bottom - top)
+        .attr('fill', '#bfdbfe').attr('opacity', 0.2).attr('stroke', '#2563eb').attr('stroke-width', 3).attr('stroke-dasharray', '8,4');
+
+      // Your spot and the first-down marker
+      svg.append('line').attr('x1', x(state.position)).attr('x2', x(state.position)).attr('y1', top).attr('y2', bottom)
+        .attr('stroke', '#c3eeff').attr('stroke-width', 3);
+      svg.append('line').attr('x1', x(Math.min(100, state.position + state.distance))).attr('x2', x(Math.min(100, state.position + state.distance)))
+        .attr('y1', top).attr('y2', bottom).attr('stroke', '#2563eb').attr('stroke-width', 4).attr('stroke-dasharray', '8,4');
+
+      // One dot per recorded play. Plays with a named side sit in that third;
+      // plays with no side (most punts and field goals) are scattered across the field.
+      const ordered = plays.map((p, i) => ({ p, i, hit: matched.has(p) })).sort((a, b) => a.hit - b.hit);
+      const yOf = d => {
+        const lane = d.p.lane;
+        if (lane && laneCenter[lane] !== undefined) return laneCenter[lane] + jitter(d.i, 2) * (laneH * 0.8);
+        return top + (jitter(d.i, 3) + 0.5) * (bottom - top);
+      };
+      svg.selectAll('circle.play').data(ordered).join('circle')
+        .attr('class', 'play')
+        .attr('cx', d => x(d.p.position) + jitter(d.i, 1) * 8)
+        .attr('cy', d => yOf(d))
+        .attr('r', d => d.hit ? 7 : 5)
+        .attr('fill', d => COLORS[d.p.kind])
+        .attr('stroke', '#fff').attr('stroke-width', 1.2)
+        .attr('opacity', d => d.hit ? 1 : 0.3)
+        .style('cursor', 'help')
+        .on('mouseenter', (event, d) => showTip(event,
+          `<strong>${NAMES[d.p.kind]}</strong><br>${spot(d.p.position)} · ${d.p.distance} to go<br>` +
+          `${d.p.lane ? `Attacked ${d.p.lane === 'middle' ? 'up the middle' : d.p.lane}` : 'No side recorded'}<br>` +
+          `Q${d.p.quarter}${d.p.week ? ` · Week ${d.p.week}` : ''}${d.hit ? '<br><em>Matches your setting</em>' : ''}`))
+        .on('mousemove', moveTip)
+        .on('mouseleave', hideTip);
+
+      svg.append('text').attr('x', left).attr('y', H - 8).attr('font-size', 17).attr('fill', '#444')
+        .text('Top third = attacked left · middle = up the middle · bottom third = attacked right · no side = placed randomly');
+    }
+
+    function drawSummary(result) {
+      const box = byId('summary');
+      if (!result.n) {
+        box.innerHTML = '<p class="small">No recorded plays match this setting. Try a nearby yard line or distance.</p>';
+        return;
+      }
+      const rows = ['go', 'punt', 'fg'].map(k => `
+        <div class="stat">
+          <span style="color:${TEXT[k]}">${NAMES[k]}<br><small style="font-weight:400;color:#666">${result.byKind[k]} of ${result.n} plays</small></span>
+          <strong style="color:${TEXT[k]}">${result.percentages[k].toFixed(1)}%</strong>
+        </div>`).join('');
+      box.innerHTML = rows + `<p class="note">Matched window: ±${result.window.field} yards of field position and ±${result.window.distance} yards to go, Q${state.quarter}.${result.expanded ? ' The window was widened because fewer than 8 plays matched.' : ''}</p>`;
+    }
+
+    function showTip(event, html) {
+      const t = byId('tip'); t.innerHTML = html; t.style.opacity = 1; moveTip(event);
+    }
+    function moveTip(event) {
+      const t = byId('tip');
+      t.style.left = Math.min(window.innerWidth - 260, event.clientX + 16) + 'px';
+      t.style.top = Math.min(window.innerHeight - 90, event.clientY + 16) + 'px';
+    }
+    function hideTip() { byId('tip').style.opacity = 0; }
+
+    function bindControls() {
+      byId('pos').addEventListener('input', e => { state.position = Number(e.target.value); draw(); });
+      byId('dist').addEventListener('input', e => { state.distance = Number(e.target.value); draw(); });
+      document.querySelectorAll('#quarters button').forEach(b =>
+        b.addEventListener('click', () => { state.quarter = Number(b.dataset.q); draw(); }));
+    }
+
+    async function load() {
+      try {
+        const text = await (await fetch('./2026_plays.csv')).text();
+        const rows = d3.csvParse(text);
+        dataset = NFLData.parseAndNormalize(rows, { maxWeek: 9, only2026: true });
+        byId('status').remove();
+      } catch (err) {
+        byId('chart').innerHTML = `<p class="status">Could not load 2026_plays.csv: ${err.message}. Serve this folder with a local web server (for example, python3 -m http.server).</p>`;
+      }
+      draw();
+    }
+
+    function init() {
+      if (typeof d3 === 'undefined' || typeof NFLData === 'undefined') {
+        byId('chart').innerHTML = '<p class="status">Libraries did not load. Check your internet connection and refresh.</p>';
+        return;
+      }
+      bindControls();
+      load();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+</body>
+</html>
