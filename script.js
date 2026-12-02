@@ -276,15 +276,18 @@
       return;
     }
     const cells = NFLData.makeHeatmap(state.dataset.plays,state.quarter);
-    const width=1110,height=434, left=95,top=55,right=25,bottom=67;
+    const width=1110,height=474, left=95,top=95,right=25,bottom=67;
     const colW=(width-left-right)/10,rowH=(height-top-bottom)/6;
     const svg=container.append('svg').attr('viewBox',`0 0 ${width} ${height}`).attr('role','img').attr('aria-label',`Go-for-it rate by field position and yards to go in quarter ${state.quarter}`);
     svg.append('title').text('Fourth-down go-for-it heatmap');
     // Sequential pine-green scale: darker cells indicate higher observed go-for-it rates.
     const color=d3.scaleSequential(d3.interpolateRgb('#eef5f0','#104d3b')).domain([0,1]);
-    svg.append('text').attr('x',left).attr('y',20).attr('class','heat-axis-title').text('YARDS FROM OWN GOAL →');
-    svg.append('text').attr('x',19).attr('y',32).attr('class','heat-axis-title').text('TO GO');
-    NFLData.FIELD_BINS.forEach((field,i)=>svg.append('text').attr('x',left+i*colW+colW/2).attr('y',43).attr('text-anchor','middle').attr('class','heat-tick').text(field.label));
+    svg.append('text').attr('x',left).attr('y',29).attr('class','heat-axis-title').text('YARDS FROM OWN GOAL →');
+    const yAxisCenter = top + (height - top - bottom) / 2;
+    svg.append('text').attr('x',19).attr('y',yAxisCenter)
+      .attr('transform',`rotate(-90 19 ${yAxisCenter})`)
+      .attr('text-anchor','middle').attr('class','heat-axis-title').text('YARDS TO GO');
+    NFLData.FIELD_BINS.forEach((field,i)=>svg.append('text').attr('x',left+i*colW+colW/2).attr('y',top-23).attr('text-anchor','middle').attr('class','heat-tick').text(field.label));
     NFLData.DISTANCE_BINS.forEach((dist,i)=>svg.append('text').attr('x',left-13).attr('y',top+i*rowH+rowH/2+5).attr('text-anchor','end').attr('class','heat-tick').text(dist.label));
     const groups = svg.selectAll('.heat-group').data(cells).join('g').attr('class','heat-group').attr('transform',d=>`translate(${left+d.col*colW},${top+d.row*rowH})`);
     groups.append('rect').attr('class','heat-cell').attr('x',2).attr('y',2).attr('width',colW-4).attr('height',rowH-4).attr('rx',3)
@@ -368,7 +371,7 @@
       button.setAttribute('aria-pressed','false');
       button.addEventListener('click',()=>choosePlay(button.dataset.choice));
     });
-    byId('reset-btn').addEventListener('click',()=>{state.position=56;state.distance=2;state.quarter=4;state.choice=null;document.querySelectorAll('[data-choice]').forEach(button=>{button.classList.remove('selected');button.setAttribute('aria-pressed','false');});byId('choice-hint').textContent='PICK A PLAY TO REVEAL THE DATA ↓';byId('choice-hint').className='choice-hint';updateSituation();});
+    byId('reset-btn').addEventListener('click',()=>{state.position=56;state.distance=2;state.quarter=4;state.choice=null;document.querySelectorAll('[data-choice]').forEach(button=>{button.classList.remove('selected');button.setAttribute('aria-pressed','false');});byId('choice-hint').textContent='STEP 2: CHOOSE A PLAY TO REVEAL THE DATA ↓';byId('choice-hint').className='choice-hint';updateSituation();});
     byId('csv-file').addEventListener('change',async function(event){
       const file=event.target.files?.[0];if(!file)return;
       try {setDataset(await file.text(),file.name);}

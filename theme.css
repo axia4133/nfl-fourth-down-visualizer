@@ -153,3 +153,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, #field-svg:focus-vis
   .legend { flex-wrap: wrap; gap: 8px; }
   .section-intro > p, .method-lead { font-size: 18px; }
 }
+
+/* TA feedback: clear, numbered workflow; matches the existing pine-green theme. */
+.play-guide {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 17px 20px;
+  background: #edf2eb;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.play-guide li { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.play-guide li + li { border-left: 1px solid #c5d0c5; padding-left: 18px; }
+.play-guide strong { color: var(--accent-deep); font-size: 18px; line-height: 1.3; }
+.play-guide span { color: #34483d; font-size: 16px; line-height: 1.5; }
+@media (max-width: 740px) {
+  .play-guide { grid-template-columns: 1fr; gap: 12px; }
+  .play-guide li + li { border-left: none; border-top: 1px solid #c5d0c5; padding: 12px 0 0; }
+}
