@@ -166,6 +166,20 @@
     if (/^(touchdown|turnover on downs|interception|fumble)$/.test(raw)) return 'go';
     return null;
   }
+  // Which side of the field a go-for-it attack went toward, from the play text.
+  // The offense always moves toward the opponent's goal (screen right), so
+  // "left" is the offense's left hand = top of the screen, "right" = bottom.
+  // Returns null when the text names no side (most punts and field goals).
+  function attackLane(text) {
+    const t = String(text || '');
+    const run = t.match(/\b(left|right)\s+(end|tackle|guard)\b/i);
+    if (run) return run[1].toLowerCase();
+    const pass = t.match(/\bpass\s+(?:(?:short|deep)\s+)?(left|right)\b/i);
+    if (pass) return pass[1].toLowerCase();
+    if (/\bup the middle\b|\bpass\s+(?:(?:short|deep)\s+)?middle\b/i.test(t)) return 'middle';
+    return null;
+  }
+
   function parseAndNormalize(rows, options = {}) {
     if (!Array.isArray(rows) || rows.length === 0) throw new Error('The CSV is empty. Please use a play-by-play CSV with data rows.');
     const keys = Object.keys(rows[0]);
@@ -207,7 +221,7 @@
         stats.skippedMissing++; continue;
       }
       // Do not deduplicate without reliable row IDs: repeated text can be distinct plays.
-      plays.push({ kind, quarter, distance, position, week, season });
+      plays.push({ kind, quarter, distance, position, week, season, lane: kind === 'go' ? attackLane(desc) : null });
     }
     stats.typeExamples = [...unknownTypes.entries()].sort((a,b) => b[1]-a[1]).slice(0,4);
     if (stats.fourthDownRows === 0) throw new Error('No fourth-down plays found. Check that this is a play-by-play dataset, not game scores.');
