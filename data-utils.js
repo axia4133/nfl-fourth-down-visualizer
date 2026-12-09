@@ -193,7 +193,7 @@
     const stats = { totalRows: rows.length, fourthDownRows: 0, skippedMissing: 0, skippedUnknown: 0, skippedOutsideScope: 0, duplicates: 0, excludedWeeks: 0, excludedNonRegular: 0, typeExamples: [] };
     const unknownTypes = new Map();
     const plays = [];
-    const maxWeek = options.maxWeek === undefined ? 9 : options.maxWeek;
+    const maxWeek = options.maxWeek === undefined ? 13 : options.maxWeek;
 
     for (const row of rows) {
       const start = read(row, fields.playStart);
