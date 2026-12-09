@@ -9,22 +9,20 @@ An interactive explorable explanation about NFL fourth-down decisions. The visit
 
 - **Interactive D3 football field** — click the turf, use arrow keys while the field is focused, or drag the field-position slider to move the ball, line of scrimmage, and line to gain.
 - **Coach's challenge** — choose one of three football decisions and reveal the evidence.
-- **Interactive controls** — adjust yards to go (1–15), field position, and quarter (Q1–Q4).
+- **Interactive controls** — adjust yards to go (1–15), field position from own 1 to opponent 1, and quarter (Q1–Q4).
 - **Decision distribution** — a real-data D3 bar chart showing counts and percentages for attempts, punts, and field goals in comparable situations.
 - **Fourth-down heatmap** — real-data D3 visualization of how frequently teams went for it by position, distance and quarter; click a cell to jump into that scenario.
 - **Sample-size and matching transparency** — exact matching-play count, search-window annotations, and a warning when samples are small.
 - **Required prototype reflections** — both four-plus-sentence sections are on the webpage.
 - **GitHub Pages ready** — static HTML, CSS and JavaScript, no build system required.
 
-The field and challenge work without the data file. The archive now **includes the real CSV**, so charts will load automatically when hosted on GitHub Pages or a local HTTP server. If no CSV is available, the visualizations remain in a clearly labeled empty state; no NFL observations are invented.
+The field and challenge use the included real fourth-down CSV, which loads automatically on GitHub Pages or a local HTTP server. If the data file is unavailable, the charts show an error rather than inventing NFL observations.
 
 ## Dataset: already included and tested
 
-**This updated archive includes `2026_plays.csv`**, supplied from the project's Kaggle link. The webpage auto-loads it at `./2026_plays.csv` when run from a server or GitHub Pages. The site also offers an optional **LOAD CSV** button to use a local replacement file.
+The refreshed Kaggle file contains **40,356 play-by-play rows** through **2026 regular-season Week 13**, including preseason. To keep the website fast, the repository's `2026_plays.csv` contains **2,868 real fourth-down rows** from regular-season Weeks 1–13, with the original columns and play descriptions preserved. The site automatically loads this fourth-down subset and applies its existing classification and missing-data checks. No simulated NFL observations are used.
 
-The original Kaggle file has **30,899 rows** and a custom schema (`PlayStart`, `PlayOutcome`, `TeamWithPossession`, `Quarter`, `Week`, etc.). The parser is now designed for these exact fields and also retains support for conventional NFL play-by-play columns.
-
-From the uploaded snapshot, the parser identifies **1,921 usable fourth-down decisions** in **2026 regular-season Weeks 1–9**: **374 go-for-it attempts, 1,028 punts, 519 field-goal attempts**. It excludes preseason/Hall of Fame games, non-plays and unknown outcomes. For the method and excluded-row counts, see [`DESIGN_NOTES.md`](./DESIGN_NOTES.md).
+**Updated results: 2,736 usable fourth-down decisions** from Weeks 1–13: **531 go-for-it attempts, 1,459 punts, and 746 field-goal attempts**. A further 132 fourth-down rows did not pass classification or completeness checks. The full 40,356-row file is available through the linked Kaggle dataset; the version committed here is a targeted extract.
 
 ### What counts as a fourth-down decision?
 
@@ -34,7 +32,7 @@ From the uploaded snapshot, the parser identifies **1,921 usable fourth-down dec
 | Punt | punt |
 | Field goal | field goal, FG attempt |
 
-The site counts fourth-down plays from **2026 Weeks 1–9** when those columns are available. It excludes non-plays, unknown categories, rows with missing context, and overtime. If the file does not have a `week` column, it cannot verify the Week 1–9 scope and instead labels the result *available rows*.
+The site counts fourth-down plays from **2026 regular-season Weeks 1–13**. It excludes preseason, non-plays, unknown categories, rows with missing context, and overtime. If a replacement CSV lacks the week column, the parser cannot verify the season-week scope and labels the result *available rows*.
 
 **Field coordinate convention:** `yardline_100` counts yards **remaining to the opponent's goal**, so the app converts it to offensive progress with `100 - yardline_100`; `los` counts forward from the offense's own goal line. A bare numeric `yard_line` (e.g. `42`) is ambiguous without field-side information, so it is not guessed.
 
@@ -46,7 +44,7 @@ Because browsers may block `fetch` when a page is opened via `file://`, start a 
 python3 -m http.server 8000
 ```
 
-Open **http://localhost:8000/**. An internet connection is needed for the D3 v7 CDN and Google Fonts. (You can use the LOAD CSV button if you open `index.html` directly.)
+Open **http://localhost:8000/**. An internet connection is needed for the D3 v7 CDN. The bundled CSV loads automatically; no manual upload is needed.
 
 Optional data parser sanity check (requires Node.js):
 
@@ -66,8 +64,7 @@ This test uses tiny *synthetic fixtures strictly for unit testing*. The website 
 | `data-utils.js` | CSV column mapping, fourth-down classification, filters, sample summaries |
 | `test-data-utils.js` | Optional local unit tests; never runs in production |
 | `.nojekyll` | Prevents GitHub Pages from invoking Jekyll |
-| `DESIGN_NOTES.md` | Lecture concepts, visual-encoding rationale, data audit, evaluation plan |
-| `2026_plays.csv` | **Included**; user-supplied original Kaggle download |
+| `2026_plays.csv` | **Included**; original-schema fourth-down extract from the user-supplied Kaggle download through Week 13 |
 
 ## Data logic and interpretation
 
