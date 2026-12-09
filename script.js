@@ -233,9 +233,9 @@
     }
     if (!state.dataset) {
       byId('sample-chip').textContent='AWAITING REAL DATA';
-      emptyChart(`YOU CHOSE ${names[state.choice]}`,'Your decision is locked in. Load 2026_plays.csv above to reveal real NFL counts and percentages for a comparable situation.');
-      setInsight('?',`You called ${names[state.choice].toLowerCase()}.`,'Connect the Kaggle CSV to learn how often teams made the same call. We intentionally do not display made-up statistics.');
-      byId('chart-caption').textContent='Data pending. Your field and quarter controls work now; the charts populate after a valid CSV is loaded.';
+      emptyChart(`YOU CHOSE ${names[state.choice]}`,'Your decision is locked in. The recorded NFL decisions will appear automatically once the data finishes loading.');
+      setInsight('?',`You called ${names[state.choice].toLowerCase()}.`,'The recorded NFL data loads automatically. We intentionally do not display made-up statistics.');
+      byId('chart-caption').textContent='Waiting for the included NFL play-by-play data to finish loading.';
       return;
     }
     const { n, byKind, percentages, expanded, window: bounds, subset } = NFLData.matchSituations(state.dataset.plays,state);
@@ -271,7 +271,7 @@
     const container = d3.select('#heatmap');
     container.selectAll('*').remove();
     if (!state.dataset) {
-      container.append('div').attr('class','empty-heatmap').text('LOAD A CSV TO BUILD THE FOURTH-DOWN HEATMAP FROM REAL PLAYS.');
+      container.append('div').attr('class','empty-heatmap').text('LOADING NFL PLAY-BY-PLAY DATA…');
       byId('heatmap-caption').textContent='Empty squares indicate no matching recorded plays.';
       return;
     }
@@ -346,8 +346,9 @@
       try {
         const response=await fetch(url);
         if (response.ok) {setDataset(await response.text(),url);return;}
-      } catch (_) { /* file:// origins and missing paths are expected. Manual upload works. */ }
+      } catch (_) { /* Try the next automatic data location. */ }
     }
+    throw new Error('The bundled play-by-play data could not be loaded.');
   }
   function initialize() {
     if (typeof d3==='undefined'||typeof NFLData==='undefined') {
@@ -372,14 +373,8 @@
       button.addEventListener('click',()=>choosePlay(button.dataset.choice));
     });
     byId('reset-btn').addEventListener('click',()=>{state.position=56;state.distance=2;state.quarter=4;state.choice=null;document.querySelectorAll('[data-choice]').forEach(button=>{button.classList.remove('selected');button.setAttribute('aria-pressed','false');});byId('choice-hint').textContent='STEP 2: CHOOSE A PLAY TO REVEAL THE DATA ↓';byId('choice-hint').className='choice-hint';updateSituation();});
-    byId('csv-file').addEventListener('change',async function(event){
-      const file=event.target.files?.[0];if(!file)return;
-      try {setDataset(await file.text(),file.name);}
-      catch(error){state.dataset=null;renderResult();renderHeatmap();updateDataNotice('error','CSV COULD NOT BE LOADED',error.message);}
-      event.target.value='';
-    });
     updateSituation();
-    autoLoad().catch(error=>{updateDataNotice('error','DATA LOAD ERROR',error.message);});
+    autoLoad().catch(error=>{updateDataNotice('error','DATA UNAVAILABLE','The NFL data could not load automatically. Please refresh the page.');});
   }
   if (document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize);
   else initialize();
