@@ -50,7 +50,7 @@
     <aside class="panel">
       <h2>Set the situation</h2>
       <label class="row">Field position <output id="pos-out"></output></label>
-      <input id="pos" type="range" min="5" max="95" value="56">
+      <input id="pos" type="range" min="1" max="99" value="56">
       <p class="small" style="margin:6px 0 20px">Own goal ← → opponent goal</p>
 
       <label class="row">Yards to go <output id="dist-out"></output></label>
@@ -240,7 +240,7 @@
       try {
         const text = await (await fetch('./2026_plays.csv')).text();
         const rows = d3.csvParse(text);
-        dataset = NFLData.parseAndNormalize(rows, { maxWeek: 9, only2026: true });
+        dataset = NFLData.parseAndNormalize(rows, { maxWeek: 13, only2026: true });
         byId('status').remove();
       } catch (err) {
         byId('chart').innerHTML = `<p class="status">Could not load 2026_plays.csv: ${err.message}. Serve this folder with a local web server (for example, python3 -m http.server).</p>`;
