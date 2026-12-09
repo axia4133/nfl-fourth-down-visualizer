@@ -92,7 +92,7 @@
     svg.append('rect').attr('x',left).attr('y',top).attr('width',x(100)-left).attr('height',height).attr('fill','transparent').style('cursor','crosshair').attr('role','button').attr('aria-label','Select field position')
       .on('click', function (event) {
         const position = d3.pointer(event,svg.node())[0];
-        state.position = Math.min(95,Math.max(5,Math.round(x.invert(position))));
+        state.position = Math.min(99,Math.max(1,Math.round(x.invert(position))));
         updateSituation();
       });
   }
@@ -311,7 +311,7 @@
     byId('heatmap-caption').textContent=`Q${state.quarter} · ${sampled} of ${cells.length} situations represented in the CSV. Percentages use the observed number of attempts divided by recorded fourth-down choices in each cell. Cells with fewer than 5 plays show no rate.`;
   }
   function selectCell(cell) {
-    state.position = Math.max(5,Math.min(95,cell.field.center));
+    state.position = Math.max(1,Math.min(99,cell.field.center));
     state.distance = cell.distance.center;
     updateSituation();
     byId('heatmap-selection').textContent=`SELECTED ${cell.field.label} YARD ZONE · ${cell.distance.label} TO GO`;
@@ -329,7 +329,7 @@
   }
   function setDataset(text, name) {
     const rows=d3.csvParse(text);
-    const dataset=NFLData.parseAndNormalize(rows,{maxWeek:9,only2026:true});
+    const dataset=NFLData.parseAndNormalize(rows,{maxWeek:13,only2026:true});
     state.dataset=dataset;
     const stats=dataset.stats;
     const excluded=stats.skippedMissing+stats.skippedUnknown;
@@ -361,8 +361,8 @@
       const steps = {ArrowLeft:-1,ArrowRight:1,Home:-999,End:999};
       if (!(event.key in steps)) return;
       event.preventDefault();
-      state.position = event.key === 'Home' ? 5 : event.key === 'End' ? 95 :
-        Math.max(5,Math.min(95,state.position+steps[event.key]));
+      state.position = event.key === 'Home' ? 1 : event.key === 'End' ? 99 :
+        Math.max(1,Math.min(99,state.position+steps[event.key]));
       updateSituation();
     });
     byId('position-range').addEventListener('input',event=>{state.position=Number(event.target.value);updateSituation();});
